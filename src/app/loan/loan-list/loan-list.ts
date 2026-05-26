@@ -19,7 +19,8 @@ import { Game } from '../../game/model/Game';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
-
+import { MAT_DATE_LOCALE } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 
 @Component({
@@ -38,9 +39,16 @@ import { MatNativeDateModule } from '@angular/material/core';
         MatDatepickerModule,
         MatNativeDateModule
     ],
+    
+    providers: [
+        provideNativeDateAdapter(),
+        { provide: MAT_DATE_LOCALE, useValue: 'es-ES' }
+    ],
+
     templateUrl: './loan-list.html',
     styleUrl: './loan-list.scss',
 })
+
 export class LoanListComponent implements OnInit {
 
     pageNumber = 0;
@@ -94,6 +102,9 @@ export class LoanListComponent implements OnInit {
         if (event) {
             this.pageNumber = event.pageIndex;
             this.pageSize = event.pageSize;
+
+        } else {
+            this.pageNumber = 0;
         }
 
         

@@ -6,18 +6,17 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatNativeDateModule, MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+
 import { LoanService } from '../loan.service';
 import { Loan } from '../model/loan';
 import { ClientService } from '../../clients/clients.service';
 import { Client } from '../../clients/model/Clients';
 import { GameService } from '../../game/game.services';
 import { Game } from '../../game/model/Game';
-import { CommonModule, formatDate } from '@angular/common';
-
+import { CommonModule } from '@angular/common';
 
 @Component({
     selector: 'app-loan-edit',
@@ -29,14 +28,15 @@ import { CommonModule, formatDate } from '@angular/common';
         MatFormFieldModule,
         MatSelectModule,
         MatInputModule,
-        MatDatepickerModule,     
+        MatDatepickerModule,
         MatNativeDateModule,
         MatButtonModule,
         MatSnackBarModule
     ],
-    
-    providers: [ provideNativeDateAdapter()],
-
+    providers: [
+        provideNativeDateAdapter(),
+        { provide: MAT_DATE_LOCALE, useValue: 'es-ES' }
+    ],
     templateUrl: './loan-edit.html',
     styleUrl: './loan-edit.scss',
 })
@@ -56,52 +56,54 @@ export class LoanEdit implements OnInit {
         private snackBar: MatSnackBar
     ) {}
 
-
-    
     ngOnInit(): void {
         this.loan = this.data.loan
             ? Object.assign({}, this.data.loan)
             : new Loan();
 
-        this.clientService.getClients().subscribe(data => {
-            console.log('CLIENTES RECIBIDOS:', data); 
-            this.clients = data;
+        this.clientService.getClients().subscribe(clients => {
+            this.clients = clients;
         });
-        
-        this.gameService.getGames().subscribe(data => {
-                console.log('JUEGOS RECIBIDOS:', data);  
-                this.games = data;
-            });
+
+        this.gameService.getGames().subscribe(games => {
+            this.games = games;
+        });
     }
 
     onSave() {
+
         const payload = {
             ...this.loan,
             startDate: this.toLocalDate(this.loan.startDate),
             endDate: this.toLocalDate(this.loan.endDate)
-    };
+        };
 
-    
-    this.loanService.saveLoan(payload).subscribe({
-    next: () => {
-        this.dialogRef.close();
-    },
-
-    error: (err) => {
-        const message = err?.error?.message || 'ERROR! No se ha podido guardar el préstamo.';
-        
-        this.snackBar.open(message, 'Cerrar', {
-            duration: 3000,
-            panelClass: ['error-snackbar'],
-            });
-        }
-        });
+        this.loanService.saveLoan(payload).subscribe(
+            () => {
+                this.dialogRef.close();
+            },
+            () => {
+                this.snackBar.open(
+                    'ERROR! El mismo juego no puede estar prestado a dos clientes distintos en un mismo día.',
+                    'Cerrar',
+                    {
+                        duration: 3000,
+                        panelClass: ['error-snackbar']
+                    }
+                );
+            }
+        );
     }
 
     private toLocalDate(date: Date | null): string | null {
-     return date ? date.toISOString().split('T')[0] : null;
-    }
+        if (!date) return null;
 
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
 
     onClose() {
         this.dialogRef.close();

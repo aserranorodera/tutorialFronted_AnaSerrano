@@ -10,8 +10,9 @@
         
         <mat-form-field>
         <mat-label>Nombre del cliente</mat-label>
-        <mat-select [(ngModel)]="loan.clientId" name="clientId" required>
-            <mat-option *ngFor="let c of clients" [value]="c.id">
+        <mat-select 
+            [(ngModel)]="loan.clientId" name="clientId" required>
+            <mat-option *ngFor="let c of (clients || [])" [value]="c.id">
             {{ c.name }}
             </mat-option>
         </mat-select>
@@ -21,8 +22,8 @@
         <mat-form-field>
         <mat-label>Nombre del juego</mat-label>
         <mat-select [(ngModel)]="loan.gameId" name="gameId" required>
-            <mat-option *ngFor="let g of games" [value]="g.id">
-             {{ g.title }}
+        <mat-option *ngFor="let g of (games || [])" [value]="g.id">             
+            {{ g.title }}
             </mat-option>
         </mat-select>
         </mat-form-field>

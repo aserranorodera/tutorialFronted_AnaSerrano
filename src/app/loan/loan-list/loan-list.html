@@ -7,18 +7,18 @@
         <mat-label>Nombre del Juego</mat-label>
         <mat-select [(ngModel)]="filters.gameId">
             <mat-option [value]="null">Todos</mat-option>
-            <mat-option *ngFor="let g of games" [value]="g.id">
+            <mat-option *ngFor="let g of games || []" [value]="g.id">
             {{ g.title }}
             </mat-option>
         </mat-select>
         </mat-form-field>
 
         
-        <mat-form-field>
+        <mat-form-field >
         <mat-label>Nombre del Cliente</mat-label>
         <mat-select [(ngModel)]="filters.clientId">
             <mat-option [value]="null">Todos</mat-option>
-            <mat-option *ngFor="let c of clients" [value]="c.id">
+            <mat-option *ngFor="let c of clients || []" [value]="c.id">
             {{ c.name }}
             </mat-option>
         </mat-select>
@@ -58,12 +58,12 @@
 
         <ng-container matColumnDef="startDate">
             <mat-header-cell *matHeaderCellDef>Fecha de préstamo</mat-header-cell>
-            <mat-cell *matCellDef="let element">{{ element.startDate | date }}</mat-cell>
+            <mat-cell *matCellDef="let element">{{ element.startDate | date: 'dd-MM-yyyy'}}</mat-cell>
         </ng-container>
 
         <ng-container matColumnDef="endDate">
             <mat-header-cell *matHeaderCellDef>Fecha de devolución</mat-header-cell>
-            <mat-cell *matCellDef="let element">{{ element.endDate | date }}</mat-cell>
+            <mat-cell *matCellDef="let element">{{ element.endDate | date:  'dd-MM-yyyy'}}</mat-cell>
         </ng-container>
 
         <ng-container matColumnDef="action">
@@ -92,6 +92,7 @@
 
     <div class="buttons">
         <button mat-flat-button color="primary" (click)="createLoan()">
+
             Nuevo préstamo
         </button>
     </div>

@@ -8,6 +8,9 @@
 
 # Node
 /node_modules
+.angular/
+dist/
+.env
 npm-debug.log
 yarn-error.log
 
